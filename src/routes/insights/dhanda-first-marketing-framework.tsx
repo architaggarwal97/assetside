@@ -156,6 +156,15 @@ function ArticlePage() {
               </Link>{" "}
               is run: unit economics first, creative second, scale only when the numbers hold.
             </p>
+            <p className="reveal">
+              Self Storage India is a concrete example of earning the next budget rather than
+              assuming it. The work started at ₹10,000 a month, used early results to build
+              confidence, and scaled to ₹5,00,000 a month as proof accumulated. That is the filter
+              applied to a new category, not just an established account.{" "}
+              <Link to="/case-studies/$slug" params={{ slug: "self-storage-india" }} className="text-gold underline-offset-4 transition-colors hover:underline">
+                Self Storage India case study →
+              </Link>
+            </p>
 
             <h2 className="reveal pt-6 font-display text-2xl text-navy-deep md:text-3xl">
               If this scales, does the cost per result stay stable, or does it creep?

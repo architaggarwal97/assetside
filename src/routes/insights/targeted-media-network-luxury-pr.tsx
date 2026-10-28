@@ -219,6 +219,17 @@ function ArticlePage() {
             <div className="reveal h-px w-12 bg-gold" />
             <p className="reveal">{STEPS[6]!.text}</p>
 
+            <p className="reveal">
+              Banjara Trail's visibility strategy built domestic editorial credibility and
+              Miss India platform associations before pursuing presence at Cannes. That
+              sequence is the practical lesson here: each association supported a larger
+              positioning story. The case study documents that progression without claiming
+              a particular publication list or a quantified return from individual placements.{" "}
+              <Link to="/case-studies/$slug" params={{ slug: "banjara-trail" }} className="text-gold underline-offset-4 transition-colors hover:underline">
+                Banjara Trail case study →
+              </Link>
+            </p>
+
             <h2 className="reveal pt-6 font-display text-2xl text-navy-deep md:text-3xl">
               The Final Verdict
             </h2>

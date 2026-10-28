@@ -195,6 +195,17 @@ function ArticlePage() {
               </div>
             ))}
 
+            <p className="reveal">
+              Bright Rose offers a practical example of educational craft storytelling. Its
+              content focused on authentic Indian weaves and the overlooked details of heritage
+              craftsmanship, supported by Pinterest SEO rather than aesthetic posting alone.
+              That work reached 20K+ monthly Pinterest views within 15 days. The result demonstrates
+              discoverability, not an independent certification of sustainability.{" "}
+              <Link to="/case-studies" hash="bright-rose" className="text-gold underline-offset-4 transition-colors hover:underline">
+                Bright Rose case study →
+              </Link>
+            </p>
+
             <h2 className="reveal pt-6 font-display text-2xl text-navy-deep md:text-3xl">
               The Final Verdict
             </h2>

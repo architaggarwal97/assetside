@@ -202,6 +202,17 @@ function ArticlePage() {
               space in Tier-A MBOs — strong media authority makes B2B pitching significantly easier.
             </p>
 
+            <p className="reveal">
+              The Jewellery Vertical paired PR amplification with occasion-led Meta campaigns
+              across three competing brands. Over six months, the work delivered 2.7× average
+              ROAS and 38% more store walk-ins while CAC stayed stable. These are combined
+              campaign results: they do not isolate PR's contribution or show that PR alone
+              reduced CAC.{" "}
+              <Link to="/case-studies/$slug" params={{ slug: "jewellery-vertical" }} className="text-gold underline-offset-4 transition-colors hover:underline">
+                Jewellery Vertical case study →
+              </Link>
+            </p>
+
             <h2 className="reveal pt-6 font-display text-2xl text-navy-deep md:text-3xl">
               The Final Verdict
             </h2>

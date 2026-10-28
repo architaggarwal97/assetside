@@ -214,6 +214,16 @@ function ArticlePage() {
               high-value brand affection that breeds loyalty and eliminates discount-seeking behavior.
             </p>
 
+            <p className="reveal">
+              For a real positioning arc, look at Banjara Trail: domestic editorial credibility,
+              Miss India platform associations, then presence at the Cannes Film Festival.
+              The useful lesson is the progression between those stages, rather than treating
+              international visibility as a standalone placement.{" "}
+              <Link to="/case-studies/$slug" params={{ slug: "banjara-trail" }} className="text-gold underline-offset-4 transition-colors hover:underline">
+                Banjara Trail case study →
+              </Link>
+            </p>
+
             <h2 className="reveal pt-6 font-display text-2xl text-navy-deep md:text-3xl">
               The Final Verdict
             </h2>

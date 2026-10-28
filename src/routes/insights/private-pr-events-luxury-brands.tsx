@@ -214,6 +214,17 @@ function ArticlePage() {
               appointments, and the absolute elimination of price friction — not passive Likes.
             </p>
 
+            <p className="reveal">
+              Wedding Asia is a useful adjacent example of measuring the quality of an event
+              audience rather than raw footfall. Its exhibition work improved the net SQL rate
+              from 25% to 54%, cut cost per SQL by 50%, and introduced QR ticketing for cleaner
+              attendee capture. This is an exhibition case study, not an invite-only luxury
+              event, but the discipline of qualifying attendance is relevant to both.{" "}
+              <Link to="/case-studies" hash="wedding-asia" className="text-gold underline-offset-4 transition-colors hover:underline">
+                Wedding Asia case study →
+              </Link>
+            </p>
+
             <h2 className="reveal pt-6 font-display text-2xl text-navy-deep md:text-3xl">
               Building Your Legacy
             </h2>
