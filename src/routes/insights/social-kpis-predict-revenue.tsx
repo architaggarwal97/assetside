@@ -157,6 +157,17 @@ function ArticlePage() {
               and stop asking for discounts, and waitlists grow instead.
             </p>
 
+            <p className="reveal">
+              Monture connects this discussion to a real conversation-led funnel. Organic
+              content was built for DM intent, with click-to-WhatsApp ads and retargeting on
+              engagement and DM activity. Order volume grew 2.1× over four months while AOV
+              held steady and cost per conversation fell 18%. This is a contemporary western
+              wear example, not proof that a Save alone predicts a luxury purchase.{" "}
+              <Link to="/case-studies/$slug" params={{ slug: "monture" }} className="text-gold underline-offset-4 transition-colors hover:underline">
+                Monture case study →
+              </Link>
+            </p>
+
             <h2 className="reveal pt-6 font-display text-2xl text-navy-deep md:text-3xl">
               The Final Verdict
             </h2>

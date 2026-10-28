@@ -169,6 +169,17 @@ function ArticlePage() {
               styling opportunity or cultural moment.
             </p>
 
+            <p className="reveal">
+              Banjara Trail shows what a staged positioning strategy looks like in practice.
+              Domestic editorial credibility and Miss India platform associations came before
+              the international push, building the narrative that supported the label's presence
+              at Cannes. It is an example of sequencing credibility, not evidence that agency
+              size alone determines results.{" "}
+              <Link to="/case-studies/$slug" params={{ slug: "banjara-trail" }} className="text-gold underline-offset-4 transition-colors hover:underline">
+                Banjara Trail case study →
+              </Link>
+            </p>
+
             <h2 className="reveal pt-6 font-display text-2xl text-navy-deep md:text-3xl">
               The Final Verdict
             </h2>

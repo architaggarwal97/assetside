@@ -203,6 +203,17 @@ function ArticlePage() {
             <div className="reveal h-px w-12 bg-gold" />
             <p className="reveal">{STEPS[5]!.text}</p>
 
+            <p className="reveal">
+              Bright Rose put educational storytelling at the centre of its digital presence,
+              explaining authentic Indian weaves and heritage craftsmanship through content
+              people were already searching for. Pinterest SEO helped that work reach 20K+
+              monthly views within 15 days. It is a concrete example of content earning
+              discoverability by answering a question, not just filling a calendar.{" "}
+              <Link to="/case-studies" hash="bright-rose" className="text-gold underline-offset-4 transition-colors hover:underline">
+                Bright Rose case study →
+              </Link>
+            </p>
+
             <h2 className="reveal pt-6 font-display text-2xl text-navy-deep md:text-3xl">
               The Final Verdict
             </h2>
