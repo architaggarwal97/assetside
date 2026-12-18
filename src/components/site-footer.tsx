@@ -1,7 +1,55 @@
 import { Link } from "@tanstack/react-router";
 import { Rss } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+const MOTION_STORAGE_KEY = "asset-side-reduce-motion";
 
 export function SiteFooter() {
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [initialized, setInitialized] = useState(false);
+  const [switchAnimation, setSwitchAnimation] = useState(0);
+  const hasSavedChoice = useRef(false);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let savedChoice: string | null = null;
+    try {
+      savedChoice = window.localStorage.getItem(MOTION_STORAGE_KEY);
+    } catch {
+      savedChoice = null;
+    }
+
+    const savedValue = savedChoice === "true" || savedChoice === "false";
+    hasSavedChoice.current = savedValue;
+    setReduceMotion(savedValue ? savedChoice === "true" : preference.matches);
+    setInitialized(true);
+
+    const syncWithOperatingSystem = () => {
+      if (!hasSavedChoice.current) setReduceMotion(preference.matches);
+    };
+    preference.addEventListener("change", syncWithOperatingSystem);
+    return () => preference.removeEventListener("change", syncWithOperatingSystem);
+  }, []);
+
+  useEffect(() => {
+    if (!initialized) return;
+    const root = document.documentElement;
+    if (reduceMotion) root.dataset["reduceMotion"] = "true";
+    else delete root.dataset["reduceMotion"];
+  }, [initialized, reduceMotion]);
+
+  const toggleMotion = () => {
+    const nextValue = !reduceMotion;
+    hasSavedChoice.current = true;
+    try {
+      window.localStorage.setItem(MOTION_STORAGE_KEY, String(nextValue));
+    } catch {
+      // The visible setting still applies when browser storage is unavailable.
+    }
+    setSwitchAnimation((value) => value + 1);
+    setReduceMotion(nextValue);
+  };
+
   return (
     <footer className="bg-navy-deep py-12 text-cream/80">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-6 text-xs uppercase tracking-[0.2em] md:flex-row md:justify-between md:px-10">
@@ -56,6 +104,29 @@ export function SiteFooter() {
           >
             Top ↑
           </a>
+        </div>
+        <div className="flex items-center gap-2.5 normal-case tracking-normal">
+          <span id="reduce-motion-label" className="text-[10px] text-cream/70">
+            Reduce motion
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-labelledby="reduce-motion-label"
+            aria-checked={reduceMotion}
+            onClick={toggleMotion}
+            className="motion-switch rounded-full p-0.5"
+          >
+            <span className="motion-switch-track" data-motion-effect="switch-track">
+              <span className="motion-switch-thumb" data-motion-effect="switch-travel">
+                <span
+                  key={switchAnimation}
+                  className={`motion-switch-knob ${switchAnimation ? "motion-switch-knob--active" : ""}`}
+                  data-motion-effect="switch-knob"
+                />
+              </span>
+            </span>
+          </button>
         </div>
         <div>© {new Date().getFullYear()} Archit Aggarwal</div>
       </div>
