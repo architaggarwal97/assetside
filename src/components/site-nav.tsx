@@ -1,7 +1,9 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SERVICES } from "@/data/services";
+import { Magnetic } from "@/components/magnetic";
+import { useMotionOk } from "@/hooks/use-motion-ok";
 
 export type NavLink =
   | { kind: "link"; label: string; href: string }
@@ -82,6 +84,18 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [hoverTarget, setHoverTarget] = useState<string | null>(null);
+  const [servicesOrigin, setServicesOrigin] = useState("center top");
+  const [mobileMenuOrigin, setMobileMenuOrigin] = useState("50% 0px");
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const motionOk = useMotionOk();
+  const desktopNavRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const desktopLinks = useRef(new Map<string, HTMLAnchorElement>());
+  const servicesTriggerRef = useRef<HTMLAnchorElement>(null);
+  const servicesMenuRef = useRef<HTMLDivElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -90,6 +104,51 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const currentTarget = NAV_LINKS
+    .map((item) => item.href)
+    .filter((href) => {
+      const path = href.split("#")[0] || "/";
+      return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
+    })
+    .sort((a, b) => (b.split("#")[0]?.length ?? 0) - (a.split("#")[0]?.length ?? 0))[0] ?? "/";
+  const pillTarget = hoverTarget ?? currentTarget;
+
+  useEffect(() => {
+    const nav = desktopNavRef.current;
+    const pill = pillRef.current;
+    const target = desktopLinks.current.get(pillTarget);
+    if (!nav || !pill || !target) return;
+
+    let frame = 0;
+    const positionPill = () => {
+      const navRect = nav.getBoundingClientRect();
+      const linkRect = target.getBoundingClientRect();
+      pill.style.width = `${linkRect.width + 20}px`;
+      pill.style.height = `${linkRect.height + 14}px`;
+      pill.style.transform = `translate3d(${linkRect.left - navRect.left - 10}px, ${linkRect.top - navRect.top - 7}px, 0)`;
+      pill.dataset["ready"] = "true";
+    };
+    frame = window.requestAnimationFrame(positionPill);
+    window.addEventListener("resize", positionPill, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", positionPill);
+    };
+  }, [pillTarget]);
+
+  useEffect(() => {
+    if (!servicesOpen) return;
+    const trigger = servicesTriggerRef.current;
+    const menu = servicesMenuRef.current;
+    if (!trigger || !menu) return;
+    const frame = window.requestAnimationFrame(() => {
+      const triggerRect = trigger.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      setServicesOrigin(`${triggerRect.left + triggerRect.width / 2 - menuRect.left}px 0px`);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [servicesOpen]);
 
   const solid = scrolled || variant === "light";
   const linkColor = solid ? "text-charcoal" : "text-cream/85";
@@ -104,6 +163,21 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
     closeTimer.current = setTimeout(() => setServicesOpen(false), 120);
   };
 
+  const toggleMobileMenu = () => {
+    if (!menuOpen) {
+      const button = mobileMenuButtonRef.current;
+      const panel = mobileMenuRef.current;
+      if (button && panel) {
+        const buttonRect = button.getBoundingClientRect();
+        const panelRect = panel.getBoundingClientRect();
+        setMobileMenuOrigin(
+          `${buttonRect.left + buttonRect.width / 2 - panelRect.left}px ${buttonRect.top + buttonRect.height / 2 - panelRect.top}px`,
+        );
+      }
+    }
+    setMenuOpen((open) => !open);
+  };
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
@@ -113,33 +187,57 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 md:px-10">
         <LogoLockup logoColor={logoColor} />
 
-        <nav className="hidden md:flex items-center gap-8">
+        <nav
+          ref={desktopNavRef}
+          className="site-nav-links relative hidden md:flex items-center gap-8"
+          onMouseLeave={() => setHoverTarget(null)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              setHoverTarget(null);
+              scheduleClose();
+            }
+          }}
+        >
+          <span ref={pillRef} className="nav-glide-pill" aria-hidden="true" />
           {NAV_LINKS.map((item) => {
             if (item.kind === "menu") {
               return (
                 <div
                   key={item.label}
                   className="relative"
-                  onMouseEnter={openServices}
+                  onMouseEnter={() => {
+                    openServices();
+                    setHoverTarget(item.href);
+                  }}
                   onMouseLeave={scheduleClose}
                 >
                   <Link
                     to={item.href}
-                    onFocus={openServices}
+                    ref={(node) => {
+                      if (node) desktopLinks.current.set(item.href, node);
+                      else desktopLinks.current.delete(item.href);
+                    }}
+                    onFocus={() => {
+                      openServices();
+                      setHoverTarget(item.href);
+                    }}
                     aria-haspopup="true"
                     aria-expanded={servicesOpen}
-                    className={`text-xs uppercase tracking-[0.18em] transition-colors hover:text-gold ${linkColor}`}
+                    className={`relative z-10 text-xs uppercase tracking-[0.18em] transition-colors hover:text-gold ${linkColor}`}
                   >
                     {item.label}
                     <span aria-hidden className="ml-1 text-gold">▾</span>
                   </Link>
-                  {servicesOpen && (
-                    <div
-                      role="menu"
-                      onMouseEnter={openServices}
-                      onMouseLeave={scheduleClose}
-                      className="absolute right-0 top-full mt-4 w-80 border border-gold/30 bg-cream shadow-[0_20px_50px_-20px_rgba(11,43,30,0.4)]"
-                    >
+                  <div
+                    ref={servicesMenuRef}
+                    role="menu"
+                    aria-hidden={!servicesOpen}
+                    data-open={servicesOpen}
+                    onMouseEnter={openServices}
+                    onMouseLeave={scheduleClose}
+                    style={{ transformOrigin: servicesOrigin }}
+                    className="services-dropdown absolute right-0 top-full z-20 mt-4 w-80 border border-gold/30 bg-cream shadow-[0_20px_50px_-20px_rgba(11,43,30,0.4)]"
+                  >
                       <div className="py-2">
                         {item.items.map((s) => (
                           <Link
@@ -153,19 +251,38 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
                           </Link>
                         ))}
                       </div>
-                    </div>
-                  )}
+                  </div>
                 </div>
               );
             }
             const isInternal = item.href.startsWith("/") && !item.href.includes("#");
-            const cls = `text-xs uppercase tracking-[0.18em] transition-colors hover:text-gold ${linkColor}`;
+            const cls = `relative z-10 text-xs uppercase tracking-[0.18em] transition-colors hover:text-gold ${linkColor}`;
             return isInternal ? (
-              <Link key={item.label} to={item.href} className={cls}>
+              <Link
+                key={item.label}
+                ref={(node) => {
+                  if (node) desktopLinks.current.set(item.href, node);
+                  else desktopLinks.current.delete(item.href);
+                }}
+                to={item.href}
+                onMouseEnter={() => setHoverTarget(item.href)}
+                onFocus={() => setHoverTarget(item.href)}
+                className={cls}
+              >
                 {item.label}
               </Link>
             ) : (
-              <a key={item.label} href={item.href} className={cls}>
+              <a
+                key={item.label}
+                ref={(node) => {
+                  if (node) desktopLinks.current.set(item.href, node);
+                  else desktopLinks.current.delete(item.href);
+                }}
+                href={item.href}
+                onMouseEnter={() => setHoverTarget(item.href)}
+                onFocus={() => setHoverTarget(item.href)}
+                className={cls}
+              >
                 {item.label}
               </a>
             );
@@ -173,6 +290,7 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
         </nav>
 
         <div className="hidden md:flex items-center gap-4">
+          <Magnetic>
         <a
           href="https://wa.me/919818661308"
           target="_blank"
@@ -182,10 +300,12 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
           <MessageCircle size={14} strokeWidth={2} aria-hidden="true" />
           <span>Let&apos;s Talk</span>
         </a>
+          </Magnetic>
         </div>
 
         <button
-          onClick={() => setMenuOpen(!menuOpen)}
+          ref={mobileMenuButtonRef}
+          onClick={toggleMobileMenu}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           className={`md:hidden text-xs uppercase tracking-[0.2em] transition-colors ${linkColor}`}
@@ -194,8 +314,13 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
         </button>
       </div>
 
-      {menuOpen && (
-        <div className="md:hidden border-t border-gold/20 bg-cream">
+      <div
+        ref={mobileMenuRef}
+        className="mobile-menu-panel md:hidden border-t border-gold/20 bg-cream"
+        data-open={menuOpen}
+        aria-hidden={!menuOpen}
+        style={{ transformOrigin: mobileMenuOrigin }}
+      >
           <div className="mx-auto max-w-7xl px-6 py-6 md:px-10">
             <ul className="flex flex-col divide-y divide-gold/15">
               {NAV_LINKS.map((item) => (
@@ -267,8 +392,7 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
               <span>Let&apos;s Talk</span>
             </a>
           </div>
-        </div>
-      )}
+      </div>
     </header>
   );
 }

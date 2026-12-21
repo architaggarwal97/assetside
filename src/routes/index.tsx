@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useReveal } from "@/hooks/use-reveal";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { Magnetic } from "@/components/magnetic";
 import architPortrait from "@/assets/archit-portrait.webp.asset.json";
 import type { ServicePath } from "@/data/services";
 
@@ -126,20 +127,24 @@ function Hero({ onNav }: { onNav: (id: string) => void }) {
             Dhanda-oriented, always. Built to be the asset on your balance sheet, not the liability.
           </p>
           <div className="mt-12 flex flex-col gap-4 sm:flex-row">
-            <button
-              onClick={() => onNav("contact")}
-              className="group inline-flex items-center justify-center gap-3 bg-gold px-8 py-4 text-xs uppercase tracking-[0.22em] text-navy-deep transition-all duration-300 hover:bg-gold-soft hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(196,146,42,0.7)]"
-            >
-              Book a Call
-              <span className="transition-transform group-hover:translate-x-1">→</span>
-            </button>
-            <button
-              onClick={() => onNav("results")}
-              className="group inline-flex items-center justify-center gap-3 border border-cream/50 px-8 py-4 text-xs uppercase tracking-[0.22em] text-cream transition-all duration-300 hover:border-gold hover:text-gold hover:-translate-y-0.5"
-            >
-              See the Work
-              <span className="transition-transform group-hover:translate-y-1">↓</span>
-            </button>
+            <Magnetic>
+              <button
+                onClick={() => onNav("contact")}
+                className="group inline-flex items-center justify-center gap-3 bg-gold px-8 py-4 text-xs uppercase tracking-[0.22em] text-navy-deep transition-all duration-300 hover:bg-gold-soft hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(196,146,42,0.7)]"
+              >
+                Book a Call
+                <span className="transition-transform group-hover:translate-x-1">→</span>
+              </button>
+            </Magnetic>
+            <Magnetic>
+              <button
+                onClick={() => onNav("results")}
+                className="group inline-flex items-center justify-center gap-3 border border-cream/50 px-8 py-4 text-xs uppercase tracking-[0.22em] text-cream transition-all duration-300 hover:border-gold hover:text-gold hover:-translate-y-0.5"
+              >
+                See the Work
+                <span className="transition-transform group-hover:translate-y-1">↓</span>
+              </button>
+            </Magnetic>
           </div>
         </div>
 
