@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useMotionOk } from "@/hooks/use-motion-ok";
 
 type MagneticProps = {
@@ -9,11 +9,6 @@ type MagneticProps = {
 export function Magnetic({ children, className = "" }: MagneticProps) {
   const wrapperRef = useRef<HTMLSpanElement>(null);
   const motionOk = useMotionOk();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
@@ -22,18 +17,17 @@ export function Magnetic({ children, className = "" }: MagneticProps) {
 
     let frame = 0;
     let rect = wrapper.getBoundingClientRect();
+    const measure = () => {
+      rect = wrapper.getBoundingClientRect();
+    };
     const reset = () => {
       if (frame) window.cancelAnimationFrame(frame);
       frame = 0;
       wrapper.dataset["magneticActive"] = "false";
       wrapper.style.transform = "translate3d(0, 0, 0)";
     };
-    const measure = () => {
-      rect = wrapper.getBoundingClientRect();
-    };
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-      rect = wrapper.getBoundingClientRect();
       const nearestX = Math.max(rect.left, Math.min(event.clientX, rect.right));
       const nearestY = Math.max(rect.top, Math.min(event.clientY, rect.bottom));
       const distance = Math.hypot(event.clientX - nearestX, event.clientY - nearestY);
@@ -58,10 +52,14 @@ export function Magnetic({ children, className = "" }: MagneticProps) {
     wrapper.addEventListener("pointerenter", measure);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerout", onPointerOut, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
+    window.addEventListener("scroll", measure, { passive: true, capture: true });
     return () => {
       wrapper.removeEventListener("pointerenter", measure);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerout", onPointerOut);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure, true);
       wrapper.style.transform = "";
       delete wrapper.dataset["magneticActive"];
       if (frame) window.cancelAnimationFrame(frame);
@@ -73,7 +71,6 @@ export function Magnetic({ children, className = "" }: MagneticProps) {
       ref={wrapperRef}
       className={`magnetic-wrapper ${className}`.trim()}
       data-motion-effect="magnetic"
-      data-motion-ready={mounted ? "true" : undefined}
     >
       {children}
     </span>

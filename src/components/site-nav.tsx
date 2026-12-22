@@ -3,7 +3,6 @@ import { MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SERVICES } from "@/data/services";
 import { Magnetic } from "@/components/magnetic";
-import { useMotionOk } from "@/hooks/use-motion-ok";
 
 export type NavLink =
   | { kind: "link"; label: string; href: string }
@@ -88,7 +87,6 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
   const [servicesOrigin, setServicesOrigin] = useState("center top");
   const [mobileMenuOrigin, setMobileMenuOrigin] = useState("50% 0px");
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const motionOk = useMotionOk();
   const desktopNavRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const desktopLinks = useRef(new Map<string, HTMLAnchorElement>());
@@ -198,7 +196,7 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
             }
           }}
         >
-          <span ref={pillRef} className="nav-glide-pill" aria-hidden="true" />
+          <span ref={pillRef} className="nav-glide-pill" data-motion-effect="nav-pill" aria-hidden="true" />
           {NAV_LINKS.map((item) => {
             if (item.kind === "menu") {
               return (
@@ -214,6 +212,7 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
                   <Link
                     to={item.href}
                     ref={(node) => {
+                      servicesTriggerRef.current = node;
                       if (node) desktopLinks.current.set(item.href, node);
                       else desktopLinks.current.delete(item.href);
                     }}
@@ -232,7 +231,9 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
                     ref={servicesMenuRef}
                     role="menu"
                     aria-hidden={!servicesOpen}
+                    inert={!servicesOpen}
                     data-open={servicesOpen}
+                    data-motion-effect="services-menu"
                     onMouseEnter={openServices}
                     onMouseLeave={scheduleClose}
                     style={{ transformOrigin: servicesOrigin }}
@@ -316,9 +317,11 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
 
       <div
         ref={mobileMenuRef}
-        className="mobile-menu-panel md:hidden border-t border-gold/20 bg-cream"
+        className="mobile-menu-panel absolute inset-x-0 top-full md:hidden border-t border-gold/20 bg-cream"
         data-open={menuOpen}
         aria-hidden={!menuOpen}
+        inert={!menuOpen}
+        data-motion-effect="mobile-menu"
         style={{ transformOrigin: mobileMenuOrigin }}
       >
           <div className="mx-auto max-w-7xl px-6 py-6 md:px-10">

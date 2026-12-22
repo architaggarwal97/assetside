@@ -105,30 +105,32 @@ export function SiteFooter() {
             Top ↑
           </a>
         </div>
-        <div className="flex items-center gap-2.5 normal-case tracking-normal">
-          <span id="reduce-motion-label" className="text-[10px] text-cream/70">
-            Reduce motion
-          </span>
-          <button
-            type="button"
-            role="switch"
-            aria-labelledby="reduce-motion-label"
-            aria-checked={reduceMotion}
-            onClick={toggleMotion}
-            className="motion-switch rounded-full p-0.5"
-          >
-            <span className="motion-switch-track" data-motion-effect="switch-track">
-              <span className="motion-switch-thumb" data-motion-effect="switch-travel">
-                <span
-                  key={switchAnimation}
-                  className={`motion-switch-knob ${switchAnimation ? "motion-switch-knob--active" : ""}`}
-                  data-motion-effect="switch-knob"
-                />
-              </span>
+        <div className="flex flex-col items-center gap-3 md:flex-row md:gap-6">
+          <div className="flex items-center gap-2.5 normal-case tracking-normal">
+            <span id="reduce-motion-label" className="text-[10px] text-cream/70">
+              Reduce motion
             </span>
-          </button>
+            <button
+              type="button"
+              role="switch"
+              aria-labelledby="reduce-motion-label"
+              aria-checked={reduceMotion}
+              onClick={toggleMotion}
+              className="motion-switch rounded-full p-0.5"
+            >
+              <span className="motion-switch-track" data-motion-effect="switch-track">
+                <span className="motion-switch-thumb" data-motion-effect="switch-travel">
+                  <span
+                    key={switchAnimation}
+                    className={`motion-switch-knob ${switchAnimation ? "motion-switch-knob--active" : ""}`}
+                    data-motion-effect="switch-knob"
+                  />
+                </span>
+              </span>
+            </button>
+          </div>
+          <div>© {new Date().getFullYear()} Archit Aggarwal</div>
         </div>
-        <div>© {new Date().getFullYear()} Archit Aggarwal</div>
       </div>
     </footer>
   );
