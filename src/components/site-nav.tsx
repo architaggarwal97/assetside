@@ -106,7 +106,8 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
   const currentTarget = NAV_LINKS
     .map((item) => item.href)
     .filter((href) => {
-      const path = href.split("#")[0] || "/";
+      const path = href.split("#")[0] ?? "/";
+      if (href.includes("#")) return false;
       return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
     })
     .sort((a, b) => (b.split("#")[0]?.length ?? 0) - (a.split("#")[0]?.length ?? 0))[0] ?? "/";
@@ -292,15 +293,15 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
 
         <div className="hidden md:flex items-center gap-4">
           <Magnetic>
-        <a
-          href="https://wa.me/919818661308"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hidden md:inline-flex items-center gap-1.5 border border-gold px-4 py-2 text-xs uppercase tracking-[0.18em] text-gold transition-colors hover:bg-gold hover:text-navy-deep"
-        >
-          <MessageCircle size={14} strokeWidth={2} aria-hidden="true" />
-          <span>Let&apos;s Talk</span>
-        </a>
+            <a
+              href="https://wa.me/919818661308"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 border border-gold px-4 py-2 text-xs uppercase tracking-[0.18em] text-gold transition-colors hover:bg-gold hover:text-navy-deep"
+            >
+              <MessageCircle size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Let&apos;s Talk</span>
+            </a>
           </Magnetic>
         </div>
 
