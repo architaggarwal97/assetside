@@ -136,25 +136,20 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
     };
   }, [pillTarget]);
 
-  useEffect(() => {
-    if (!servicesOpen) return;
-    const trigger = servicesTriggerRef.current;
-    const menu = servicesMenuRef.current;
-    if (!trigger || !menu) return;
-    const frame = window.requestAnimationFrame(() => {
-      const triggerRect = trigger.getBoundingClientRect();
-      const menuRect = menu.getBoundingClientRect();
-      setServicesOrigin(`${triggerRect.left + triggerRect.width / 2 - menuRect.left}px 0px`);
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [servicesOpen]);
-
   const solid = scrolled || variant === "light";
   const linkColor = solid ? "text-charcoal" : "text-cream/85";
   const logoColor = solid ? "text-navy" : "text-cream";
 
   const openServices = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
+    const trigger = servicesTriggerRef.current;
+    const menu = servicesMenuRef.current;
+    if (trigger && menu) {
+      const triggerRect = trigger.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      const layoutLeft = menuRect.left - (menu.offsetWidth - menuRect.width) / 2;
+      setServicesOrigin(`${triggerRect.left + triggerRect.width / 2 - layoutLeft}px 0px`);
+    }
     setServicesOpen(true);
   };
   const scheduleClose = () => {
@@ -169,8 +164,9 @@ export function SiteNav({ variant = "dark" }: { variant?: "dark" | "light" }) {
       if (button && panel) {
         const buttonRect = button.getBoundingClientRect();
         const panelRect = panel.getBoundingClientRect();
+        const layoutLeft = panelRect.left - (panel.offsetWidth - panelRect.width) / 2;
         setMobileMenuOrigin(
-          `${buttonRect.left + buttonRect.width / 2 - panelRect.left}px ${buttonRect.top + buttonRect.height / 2 - panelRect.top}px`,
+          `${buttonRect.left + buttonRect.width / 2 - layoutLeft}px ${buttonRect.top + buttonRect.height / 2 - panelRect.top}px`,
         );
       }
     }
